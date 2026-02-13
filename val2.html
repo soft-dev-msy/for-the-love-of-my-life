@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Digital Love Chronicle · constellation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0c1a;
+            font-family: 'Courier New', 'Georgia', 'Times New Roman', serif;
+            color: #fbe9d7;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* vintage paper / handwritten vibe */
+        .love-note {
+            background: rgba(255, 248, 235, 0.1);
+            backdrop-filter: blur(8px);
+            border-left: 3px solid #ffb7a5;
+            font-family: 'Courier New', cursive, sans-serif;
+            font-size: 1.1rem;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border-radius: 4px 16px 16px 4px;
+            max-width: 280px;
+            color: #ffebe5;
+            letter-spacing: 0.5px;
+            white-space: pre-line;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .constellation-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .story-container {
+            position: relative;
+            z-index: 10;
+            max-width: 100%;
+        }
+
+        /* each memory segment = parallax season */
+        .season-chapter {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1.5rem;
+            will-change: transform;
+            transition: background 0.3s;
+            overflow: hidden;
+        }
+
+        .stars-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .memory-constellation {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 320px;
+            margin: 2rem 0;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .star-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle at 30% 30%, #fff9e6, #ffdbb5);
+            border-radius: 50%;
+            box-shadow: 0 0 18px #ffae70;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.2s, box-shadow 0.3s;
+            border: 1px solid rgba(255, 245, 200, 0.9);
+            z-index: 30;
+        }
+
+        .star-marker:hover {
+            transform: scale(1.4);
+            box-shadow: 0 0 32px #ffb090;
+        }
+
+        .star-marker.pulsing {
+            animation: pulse-glow 1.8s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 18px #ffae70, 0 0 8px #ffcba4; }
+            50% { box-shadow: 0 0 36px #ffe0a4, 0 0 20px #ffb386; }
+            100% { box-shadow: 0 0 18px #ffae70, 0 0 8px #ffcba4; }
+        }
+
+        .floating-petal, .cloud, .city-light {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        .note-popup {
+            position: fixed;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            animation: floatIn 0.3s ease;
+            max-width: 300px;
+            width: 80%;
+        }
+
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* typewriter / heartbeat audio simulated with css + js */
+        .audio-sim {
+            display: none;
+        }
+
+        .easter-egg {
+            background: transparent;
+            border: 1px dashed rgba(255, 180, 160, 0.5);
+            color: #ffe1c6;
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+            margin-top: 1rem;
+        }
+
+        /* terminal finale */
+        .finale-section {
+            background: #05070c;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            box-shadow: inset 0 0 50px #00000055;
+            border-top: 2px solid #ffa07a55;
+        }
+
+        .ascii-terminal {
+            background: #0b0e14;
+            padding: 2rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #ffae70;
+            box-shadow: 0 0 40px #ff5e4a33;
+            max-width: 700px;
+            width: 90%;
+            margin: 0 auto;
+            color: #ffccaa;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .heart-line {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #ffa07a;
+            letter-spacing: 3px;
+        }
+
+        .valentine-surprise {
+            margin-top: 2rem;
+            font-size: 1.6rem;
+            background: linear-gradient(45deg, #ffa5a5, #ffd0b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px #ff7e5e);
+            opacity: 0;
+            transition: opacity 1.5s;
+        }
+
+        .reveal-surprise {
+            opacity: 1 !important;
+        }
+
+        .hidden-coords {
+            position: absolute;
+            opacity: 0.2;
+            font-size: 10px;
+            bottom: 10px;
+            right: 10px;
+            pointer-events: none;
+        }
+
+        /* parallax layers */
+        .parallax-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background-size: cover;
+            background-position: center;
+            will-change: transform;
+        }
+
+        /* season backgrounds soft */
+        .bg-spring { background: linear-gradient(145deg, #1f2a3a, #1a1e2c); }
+        .bg-summer { background: linear-gradient(145deg, #1e2636, #1a1e2c); }
+        .bg-autumn { background: linear-gradient(145deg, #201e2a, #1b1c28); }
+        .bg-winter { background: linear-gradient(145deg, #1c1f2e, #161a26); }
+        .bg-city { background: radial-gradient(circle at 40% 70%, #262d40, #0f121a); }
+
+        .cloud { background: rgba(245, 245, 255, 0.15); width: 80px; height: 30px; border-radius: 40px; filter: blur(8px); }
+        .petal { background: #ffb7a5; width: 10px; height: 16px; border-radius: 2px 12px 2px 12px; transform: rotate(20deg); opacity: 0.4; }
+        .city-light { background: #ffd78a; width: 4px; height: 12px; box-shadow: 0 0 12px #ffe19e; }
+    </style>
+</head>
+<body>
+
+    <!-- subtle audio simulation (Web Audio) -->
+    <script>
+        let audioCtx, heartbeatNode, typewriterNode;
+        function initAudio() {
+            if (audioCtx) return;
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            // prepare heartbeat oscillator (low thump)
+        }
+        function playHeartbeat() {
+            initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 90;
+            gain.gain.value = 0.18;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.15);
+            // second softer thump
+            setTimeout(() => {
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.value = 70;
+                gain2.gain.value = 0.08;
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start();
+                osc2.stop(audioCtx.currentTime + 0.1);
+            }, 280);
+        }
+
+        function playTypewriter() {
+            initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            for (let i=0; i<5; i++) {
+                setTimeout(() => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.value = 700 + Math.random() * 400;
+                    gain.gain.value = 0.03;
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.02);
+                }, i * 40);
+            }
+        }
+    </script>
+
+    <div class="story-container">
+        <!-- CHAPTER 1: SPRING / first meeting -->
+        <section class="season-chapter bg-spring" id="spring">
+            <div class="parallax-bg" style="transform: translateZ(0.2px) scale(1.2); opacity: 0.3;"></div>
+            <!-- floating petals -->
+            <div class="floating-petal petal" style="top: 15%; left: 10%; animation: float 8s infinite;"></div>
+            <div class="floating-petal petal" style="top: 70%; left: 80%; animation: float 11s infinite; background: #ffc2b1;"></div>
+            <div class="floating-petal petal" style="top: 40%; left: 40%; animation: float 9s infinite;"></div>
+            
+            <h2 style="font-size: 2rem; font-weight: 300; letter-spacing: 6px; text-shadow: 0 0 12px #ffb9a5; z-index: 20;">🌸 first bloom</h2>
+            <div class="memory-constellation" id="constellation-spring">
+                <!-- stars for pivotal moments -->
+                <div class="star-marker pulsing" style="top: 30%; left: 25%;" data-note="you smiled and i forgot my own name. ❤️" data-sound="heartbeat"></div>
+                <div class="star-marker" style="top: 60%; left: 45%;" data-note="anytime the rain falls, i think of you. 'accidental'." data-sound="typewriter"></div>
+                <div class="star-marker" style="top: 20%; left: 70%;" data-note="any day your hand found mine. it will be a static electricity." data-sound="heartbeat"></div>
+                <!-- Easter egg hidden in plain sight -->
+                <div class="star-marker" style="top: 75%; left: 15%; width: 12px; height: 12px; opacity: 0.9;" data-note="pet name: 'Habeebaty Da-iman' ★ coordinates: love" data-sound="heartbeat"></div>
+            </div>
+            <div class="easter-egg">🐚 inside: i once had feelings for you — i still do.</div>
+        </section>
+
+        <!-- CHAPTER 2: SUMMER / city nights -->
+        <section class="season-chapter bg-summer" id="summer">
+            <div class="parallax-bg" style="transform: translateZ(0.5px); opacity: 0.2;"></div>
+            <div class="cloud" style="top: 20%; left: 15%; width: 140px; animation: drift 24s infinite;"></div>
+            <div class="cloud" style="top: 60%; left: 70%; width: 180px; animation: drift 30s infinite;"></div>
+            <!-- city lights flicker -->
+            <div class="city-light" style="top: 50%; left: 20%; animation: flicker 2.2s infinite;"></div>
+            <div class="city-light" style="top: 65%; left: 50%; animation: flicker 3s infinite;"></div>
+            <div class="city-light" style="top: 45%; left: 80%; animation: flicker 1.8s infinite;"></div>
+
+            <h2 style="font-size: 2rem; font-weight: 300; letter-spacing: 6px; text-shadow: 0 0 12px #ffc285; z-index: 20;">🌆 golden hour</h2>
+            <div class="memory-constellation" id="constellation-summer">
+                <div class="star-marker pulsing" style="top: 35%; left: 30%;" data-note="after every Maghrib and isha' prayer, i await your call." data-sound="heartbeat"></div>
+                <div class="star-marker" style="top: 70%; left: 60%;" data-note="Muhsin, Adnan and Hafeez, we named our triplets." data-sound="typewriter"></div>
+                <div class="star-marker" style="top: 20%; left: 55%;" data-note="late night ferry, i can see the skyline doubled in your eyes." data-sound="heartbeat"></div>
+                <!-- hidden pet name -->
+                <div class="star-marker" style="top: 80%; left: 20%; width: 12px; height: 12px;" data-note="gidado. (you whispered it under the willows)" data-sound="heartbeat"></div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 3: AUTUMN / change & warmth -->
+        <section class="season-chapter bg-autumn" id="autumn">
+            <div style="position: absolute; width: 100%; height: 100%; overflow: hidden;">
+                <div class="floating-petal" style="background: #dbaa7a; width: 12px; height: 20px; top: 10%; left: 10%; transform: rotate(60deg); animation: floatFall 14s infinite;"></div>
+                <div class="floating-petal" style="background: #b88262; width: 9px; height: 18px; top: 70%; left: 80%; animation: floatFall 17s infinite;"></div>
+            </div>
+            <h2 style="font-size: 2rem; font-weight: 300; letter-spacing: 6px; text-shadow: 0 0 12px #dbaa7a;">🍂 amber leaves</h2>
+            <div class="memory-constellation">
+                <div class="star-marker pulsing" style="top: 45%; left: 40%;" data-note="i have our initials carved into an old oak. still there. i didn't tell you though." data-sound="typewriter"></div>
+                <div class="star-marker" style="top: 25%; left: 70%;" data-note='first “i love you” — under the harvest moon.' data-sound="heartbeat"></div>
+                <div class="star-marker" style="top: 70%; left: 25%;" data-note="fun memories we shared together, still in the heart." data-sound="heartbeat"></div>
+                <!-- inside joke -->
+                <div class="star-marker" style="top: 15%; left: 15%; width: 10px; height: 10px;" data-note="i still owe you the love i should have shown you before, and i'm ready to do that🥰💔" data-sound="typewriter"></div>
+            </div>
+            <div class="easter-egg" style="position: absolute; bottom: 10px; left: 20px;">🍁 'remember the moments we shared when i was in ilorin?'</div>
+        </section>
+
+        <!-- CHAPTER 4: WINTER / stillness -->
+        <section class="season-chapter bg-winter" id="winter">
+            <div style="position: absolute; width: 100%; height: 100%;">
+                <div class="cloud" style="background: rgba(230,240,255,0.2); top: 30%; left: 20%; filter: blur(12px);"></div>
+                <div class="cloud" style="background: rgba(210,230,250,0.2); top: 70%; left: 60%; filter: blur(16px);"></div>
+            </div>
+            <h2 style="font-size: 2rem; font-weight: 300; letter-spacing: 6px; text-shadow: 0 0 12px #c2d6ff;">❄️ hush of snow</h2>
+            <div class="memory-constellation">
+                <div class="star-marker" style="top: 50%; left: 50%;" data-note="i got goosebumps for the first time i realized i truly adore you." data-sound="heartbeat"></div>
+                <div class="star-marker pulsing" style="top: 30%; left: 30%;" data-note="anytime i think of you, i feel the rythm of your love running through my spines." data-sound="typewriter"></div>
+                <div class="star-marker" style="top: 70%; left: 70%;" data-note="frozen lake, hand in hand, silence that said everything." data-sound="heartbeat"></div>
+                <!-- coordinates easter egg -->
+                <div class="star-marker" style="top: 85%; left: 40%; width: 12px; height: 12px;" data-note="our spot: school / phone calls" data-sound="heartbeat"></div>
+            </div>
+        </section>
+
+        <!-- FINALE: terminal heart builds itself line by line, pulses open reveals Valentine -->
+        <section class="finale-section" id="finale">
+            <div style="position: relative; z-index: 20; width: 100%;">
+                <div class="ascii-terminal" id="ascii-heart-terminal">
+                    <span id="heart-ascii-lines"></span>
+                    <div id="cursor" style="display: inline; color: #ffae70;">▊</div>
+                </div>
+                <div id="valentine-reveal" class="valentine-surprise">
+                    💌 always you, only you. <br> will you be my valentine? 
+                </div>
+            </div>
+            <!-- hidden easter egg coordinates in finale too -->
+            <div class="hidden-coords">My loves</div>
+        </section>
+    </div>
+
+    <!-- style keyframe animations -->
+    <style>
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); opacity: 0.5; }
+            50% { transform: translateY(-40px) rotate(15deg); opacity: 0.8; }
+            100% { transform: translateY(0px) rotate(0deg); opacity: 0.5; }
+        }
+        @keyframes floatFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0.4; }
+            100% { transform: translateY(120px) rotate(160deg); opacity: 0; }
+        }
+        @keyframes drift {
+            0% { transform: translateX(0); opacity: 0.25; }
+            50% { transform: translateX(80px); opacity: 0.4; }
+            100% { transform: translateX(0); opacity: 0.25; }
+        }
+        @keyframes flicker {
+            0% { opacity: 0.5; box-shadow: 0 0 8px #ffd78a; }
+            50% { opacity: 1; box-shadow: 0 0 20px #ffeeb5; }
+            100% { opacity: 0.5; box-shadow: 0 0 8px #ffd78a; }
+        }
+        .season-chapter {
+            transition: background 0.2s;
+        }
+    </style>
+
+    <!-- interaction: click stars → pop love note + sound -->
+    <script>
+        (function() {
+            // attach star click listeners
+            const stars = document.querySelectorAll('.star-marker');
+            function showNote(text, soundType) {
+                // remove existing note
+                const existing = document.querySelector('.note-popup');
+                if (existing) existing.remove();
+
+                const noteDiv = document.createElement('div');
+                noteDiv.className = 'love-note note-popup';
+                noteDiv.innerText = text;
+                document.body.appendChild(noteDiv);
+
+                if (soundType === 'heartbeat') playHeartbeat();
+                else playTypewriter();
+
+                setTimeout(() => { noteDiv.remove(); }, 5000);
+            }
+
+            stars.forEach(star => {
+                star.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const note = this.dataset.note || 'our secret moment.';
+                    const sound = this.dataset.sound || 'heartbeat';
+                    showNote(note, sound);
+                });
+            });
+
+            // parallax on scroll: subtle shift of background layers
+            window.addEventListener('scroll', function() {
+                const scrollY = window.scrollY;
+                const chapters = document.querySelectorAll('.season-chapter');
+                chapters.forEach((chap, index) => {
+                    const bg = chap.querySelector('.parallax-bg');
+                    if (bg) {
+                        const speed = 0.2 + (index * 0.1);
+                        bg.style.transform = `translateY(${scrollY * speed * 0.1}px) scale(1.2)`;
+                    }
+                });
+            });
+
+            // easter eggs: click on secret pet names coordinates etc; also hidden pet name on double click
+            const easterDivs = document.querySelectorAll('.easter-egg');
+            easterDivs.forEach(el => {
+                el.addEventListener('click', () => {
+                    showNote('🐣 "always stargazing, always you."', 'heartbeat');
+                });
+            });
+
+            // finale ASCII heart builder (cascading terminal style)
+            window.addEventListener('load', function() {
+                const heartLines = [
+                    "     **       **     ",
+                    "   ******   ******   ",
+                    "  ******** ********  ",
+                    " ******************* ",
+                    "  *****************  ",
+                    "   ***************   ",
+                    "     ***********     ",
+                    "       *******       ",
+                    "         ***         ",
+                    "          *          ",
+                    "        💗  💗        ",
+                ];
+                let lineIndex = 0;
+                const target = document.getElementById('heart-ascii-lines');
+                const cursor = document.getElementById('cursor');
+                const revealDiv = document.getElementById('valentine-reveal');
+
+                function buildNextLine() {
+                    if (lineIndex < heartLines.length) {
+                        const line = heartLines[lineIndex];
+                        target.innerHTML += line + '\n';
+                        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        lineIndex++;
+                        playTypewriter(); // typewriter sound for each line
+                        setTimeout(buildNextLine, 220);
+                    } else {
+                        // heart complete: pulse and open
+                        cursor.style.display = 'none';
+                        const terminal = document.getElementById('ascii-heart-terminal');
+                        terminal.style.transition = 'box-shadow 0.8s';
+                        terminal.style.boxShadow = '0 0 60px #ff7e5e, 0 0 100px #ff4f4f';
+                        // pulse open effect
+                        setTimeout(() => {
+                            revealDiv.classList.add('reveal-surprise');
+                            playHeartbeat(); // soft heartbeat as it opens
+                        }, 500);
+                    }
+                }
+
+                // start building when finale enters viewport (simple trigger)
+                const finaleSection = document.getElementById('finale');
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            if (lineIndex === 0) {
+                                buildNextLine();
+                            }
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.6 });
+                observer.observe(finaleSection);
+            });
+
+            // Additional easter eggs: coordinates in stars also show note with double click on body? added subtle.
+            document.body.addEventListener('dblclick', function(e) {
+                showNote('🌟 "Muhadz001 - our latitude of love', 'heartbeat');
+            });
+
+            // create extra micro animations petals dynamic
+        })();
+    </script>
+
+    <!-- add dynamic micro floating elements to amplify emotional texture (already present, but inject more) -->
+    <script>
+        (function addMicroAnimations() {
+            // add more petals in spring
+            const spring = document.getElementById('spring');
+            for(let i=0;i<8;i++) {
+                let pet = document.createElement('div');
+                pet.className = 'floating-petal petal';
+                pet.style.top = Math.random() * 100 + '%';
+                pet.style.left = Math.random() * 100 + '%';
+                pet.style.animation = `float ${6 + Math.random() * 10}s infinite`;
+                pet.style.background = `#ffb7a${Math.floor(Math.random()*3+5)}`;
+                spring.appendChild(pet);
+            }
+            // extra city lights summer
+            const summer = document.getElementById('summer');
+            for(let i=0;i<6;i++) {
+                let light = document.createElement('div');
+                light.className = 'city-light';
+                light.style.top = (30 + Math.random() * 50) + '%';
+                light.style.left = (10 + Math.random() * 80) + '%';
+                light.style.animation = `flicker ${1.5 + Math.random() * 3}s infinite`;
+                summer.appendChild(light);
+            }
+            // winter clouds
+            const winter = document.getElementById('winter');
+            for(let i=0;i<3;i++) {
+                let cloud = document.createElement('div');
+                cloud.className = 'cloud';
+                cloud.style.top = (10 + Math.random() * 70) + '%';
+                cloud.style.left = (5 + Math.random() * 80) + '%';
+                cloud.style.width = (100 + Math.random() * 150) + 'px';
+                cloud.style.animation = `drift ${20 + Math.random() * 20}s infinite`;
+                winter.appendChild(cloud);
+            }
+        })();
+    </script>
+
+    <!-- small note for the very first star: autoplay audio context init on first interaction -->
+    <script>
+        document.body.addEventListener('click', function initAudioOnFirstClick() {
+            initAudio();
+            document.body.removeEventListener('click', initAudioOnFirstClick);
+        }, { once: true });
+    </script>
+
+    <!-- Soft heartbeat audio context warming -->
+    <div style="display: none;">digital love chronicle</div>
+</body>
+</html>
